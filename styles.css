@@ -189,7 +189,7 @@ em { font-style: normal; color: var(--lime); }
 .film__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; padding: 16px 26px 16px 20px; border: 0; border-radius: 999px; background: var(--lime); color: var(--deep); font: 600 16px/1 var(--inter); cursor: pointer; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .6); transition: transform .25s var(--ease), background .25s; }
 .film__play:hover { transform: translate(-50%, -50%) scale(1.04); background: var(--lime-2); }
 .film.is-playing .film__play { display: none; }
-.eras { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); position: relative; }
+.eras { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); position: relative; }
 .eras li { padding: 18px 0 0; display: grid; gap: 4px; position: relative; }
 .eras li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--cream); }
 .eras b { font: 700 26px/1 var(--sora); }
