@@ -90,6 +90,7 @@
       <nav class="top__nav" aria-label="Seções">
         <a href="#evento">O evento</a>
         <a href="#programacao">Programação</a>
+        <a href="#diagnostico">Diagnóstico</a>
         <a href="#quem-conduz">Quem conduz</a>
         <a href="#investimento">Investimento</a>
       </nav>
@@ -104,7 +105,7 @@
         <div class="hero__txt">
           <p class="mono eyebrow"><span class="dot" aria-hidden="true"></span><span><span data-edicao>Edição 01</span> · imersão presencial · 9h às 20h</span></p>
           <h1 id="hero-t" class="hero__t">Sua empresa já opera numa frequência. <em>A questão é qual.</em></h1>
-          <p class="hero__sub">Um dia inteiro para enxergar a empresa em 360°, aplicar 28 ferramentas nos seus números e sair com um plano de 90 dias. Com Átila Siqueira e Michael Dias.</p>
+          <p class="hero__sub">Um dia inteiro para enxergar a empresa em 360°, aplicar 28 ferramentas nos seus números, usar IA com critério e sair com um plano de 90 dias. Com Átila Siqueira e Michael Dias.</p>
           <div class="hero__ctas">
             <a class="btn btn--lime" href="#investimento">Garantir minha vaga · R$ 997</a>
             <a class="btn btn--ghost" href="#programacao">Ver a programação</a>
@@ -130,6 +131,35 @@
         <div class="fact"><b data-count="8">8</b><span>frequências da gestão</span></div>
         <div class="fact"><b data-count="28">28</b><span>ferramentas aplicadas</span></div>
         <div class="fact"><b data-count="90">90</b><span>dias de plano na saída</span></div>
+      </div>
+    </section>
+
+    <!-- HISTÓRIA -->
+    <section class="sec sec--deep hist" id="historia" aria-labelledby="hist-t">
+      <div class="wrap">
+        <div class="split split--ia">
+          <div>
+            <p class="mono eyebrow">Desde 2018</p>
+            <h2 id="hist-t" class="h2">De uma sala de hotel a um método. <em>Agora, outra coisa.</em></h2>
+          </div>
+          <p class="lead">Três edições da Imersão Empresarial ensinaram o que funciona dentro de empresas reais. A Frequência Empresarial é o que vem depois: mais técnica, com diagnóstico, ferramenta e plano.</p>
+        </div>
+        <figure class="film reveal">
+          <video id="film" controls playsinline preload="none" poster="/assets/linha-do-tempo-poster.jpg" width="1920" height="1080">
+            <source src="/assets/linha-do-tempo-1080.mp4" type="video/mp4" media="(min-width: 900px)">
+            <source src="/assets/linha-do-tempo-720.mp4" type="video/mp4">
+          </video>
+          <button class="film__play" type="button" aria-label="Assistir ao vídeo: da 1ª edição à Frequência Empresarial">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            <span>Assistir · 1min30</span>
+          </button>
+        </figure>
+        <ol class="eras">
+          <li><b>2018</b><span>1ª edição</span></li>
+          <li><b>2019</b><span>2ª edição</span></li>
+          <li><b>2021</b><span>3ª edição</span></li>
+          <li class="eras__now"><b>2027</b><span>Frequência Empresarial</span></li>
+        </ol>
       </div>
     </section>
 
@@ -263,28 +293,70 @@
 
     <!-- PRÉ-DIAGNÓSTICO -->
     <section class="sec sec--petrol" id="diagnostico" aria-labelledby="diag-t">
-      <div class="wrap split split--diag">
-        <div>
-          <p class="mono eyebrow">Pré-diagnóstico · 1 minuto</p>
-          <h2 id="diag-t" class="h2">Qual frequência está <em>fazendo ruído</em> na sua empresa?</h2>
-          <p class="lead">Dê uma nota de 0 a 10 para cada área hoje. É a mesma régua do diagnóstico que você completa no evento.</p>
-          <div class="meter" aria-live="polite">
-            <div class="meter__n"><b id="diag-score">50</b><span>/ 100</span></div>
-            <p id="diag-weak" class="meter__w">Ponto de ruído: <b>—</b></p>
+      <div class="wrap">
+        <p class="mono eyebrow">Pré-diagnóstico 360° · 1 minuto</p>
+        <h2 id="diag-t" class="h2">Qual frequência está <em>fazendo ruído</em> na sua empresa?</h2>
+        <p class="lead">Dê uma nota de 0 a 10 para cada uma das 8 frequências hoje. O gráfico mostra o formato da sua empresa: onde está a potência e onde o sinal se perde. É a mesma régua do diagnóstico completo do evento.</p>
+        <div class="diagbox">
+          <div class="radar" aria-live="polite">
+            <svg class="radar__svg" viewBox="-300 -232 600 464" role="img" aria-label="Gráfico radar com a nota de cada uma das 8 frequências">
+              <g class="radar__rings"></g>
+              <g class="radar__axes"></g>
+              <polygon class="radar__shape" points="0,0"/>
+              <g class="radar__dots"></g>
+              <g class="radar__labels"></g>
+            </svg>
+            <div class="radar__core"><small class="mono">Sua frequência</small><b id="diag-score">50</b><span class="mono">/ 100</span></div>
           </div>
-          <a class="btn btn--lime" id="diag-send" href="#investimento" data-wa>Enviar meu resultado e reservar vaga</a>
-          <p class="small">Autoavaliação rápida. O diagnóstico completo é feito no evento.</p>
+          <div class="diagside">
+            <form class="diag" id="diag" onsubmit="return false">
+          <label><span><i class="mono">01</i> Autogestão</span><input type="range" min="0" max="10" value="5" name="Autogestão" data-short="Autogestão" aria-label="Autogestão"><output>5</output></label>
+          <label><span><i class="mono">02</i> Estratégia</span><input type="range" min="0" max="10" value="5" name="Estratégia" data-short="Estratégia" aria-label="Estratégia"><output>5</output></label>
+          <label><span><i class="mono">03</i> Pessoas</span><input type="range" min="0" max="10" value="5" name="Pessoas" data-short="Pessoas" aria-label="Pessoas"><output>5</output></label>
+          <label><span><i class="mono">04</i> Cliente</span><input type="range" min="0" max="10" value="5" name="Cliente" data-short="Cliente" aria-label="Cliente"><output>5</output></label>
+          <label><span><i class="mono">05</i> Marca e marketing</span><input type="range" min="0" max="10" value="5" name="Marca e marketing" data-short="Marca" aria-label="Marca e marketing"><output>5</output></label>
+          <label><span><i class="mono">06</i> Vendas</span><input type="range" min="0" max="10" value="5" name="Vendas" data-short="Vendas" aria-label="Vendas"><output>5</output></label>
+          <label><span><i class="mono">07</i> Finanças</span><input type="range" min="0" max="10" value="5" name="Finanças" data-short="Finanças" aria-label="Finanças"><output>5</output></label>
+          <label><span><i class="mono">08</i> Conexões</span><input type="range" min="0" max="10" value="5" name="Conexões" data-short="Conexões" aria-label="Conexões"><output>5</output></label>
+            </form>
+            <p id="diag-weak" class="meter__w">Mova as notas para achar o ponto de ruído.</p>
+            <a class="btn btn--lime btn--block" id="diag-send" href="#investimento" data-wa>Enviar meu resultado e reservar vaga</a>
+            <p class="small">Autoavaliação rápida, calculada só no seu navegador. O diagnóstico completo é feito no evento.</p>
+          </div>
         </div>
-        <form class="diag" id="diag" onsubmit="return false">
-          <label><span><i class="mono">01</i> Autogestão</span><input type="range" min="0" max="10" value="5" name="Autogestão"><output>5</output></label>
-          <label><span><i class="mono">02</i> Estratégia</span><input type="range" min="0" max="10" value="5" name="Estratégia"><output>5</output></label>
-          <label><span><i class="mono">03</i> Pessoas</span><input type="range" min="0" max="10" value="5" name="Pessoas"><output>5</output></label>
-          <label><span><i class="mono">04</i> Cliente</span><input type="range" min="0" max="10" value="5" name="Cliente"><output>5</output></label>
-          <label><span><i class="mono">05</i> Marca e marketing</span><input type="range" min="0" max="10" value="5" name="Marca e marketing"><output>5</output></label>
-          <label><span><i class="mono">06</i> Vendas</span><input type="range" min="0" max="10" value="5" name="Vendas"><output>5</output></label>
-          <label><span><i class="mono">07</i> Finanças</span><input type="range" min="0" max="10" value="5" name="Finanças"><output>5</output></label>
-          <label><span><i class="mono">08</i> Conexões</span><input type="range" min="0" max="10" value="5" name="Conexões"><output>5</output></label>
-        </form>
+      </div>
+    </section>
+
+    <!-- IA -->
+    <section class="sec sec--deep" id="ia" aria-labelledby="ia-t">
+      <div class="wrap">
+        <div class="split split--ia">
+          <div>
+            <p class="mono eyebrow">IA na empresa · com Michael Dias</p>
+            <h2 id="ia-t" class="h2">A IA não vai substituir a sua empresa. <em>Vai expor quem só entregava tarefa.</em></h2>
+          </div>
+          <p class="lead">No evento, a IA entra em cada frequência, não num bloco à parte. Você vê o uso ao vivo, sai com 3 processos para automatizar em 30 dias e com as regras para a equipe usar sem expor a empresa.</p>
+        </div>
+        <ol class="aiuses">
+          <li class="reveal"><span class="mono">01 Autogestão</span><p>Resumo semanal da agenda e das decisões, para enxergar onde o seu tempo vai.</p></li>
+          <li class="reveal"><span class="mono">02 Estratégia</span><p>Sparring para SWOT, cenários e leitura de concorrentes.</p></li>
+          <li class="reveal"><span class="mono">03 Pessoas</span><p>Descrição de cargo, onboarding e roteiro de feedback revisados por gente.</p></li>
+          <li class="reveal"><span class="mono">04 Cliente</span><p>Ler centenas de respostas de NPS e achar os 3 temas que se repetem.</p></li>
+          <li class="reveal"><span class="mono">05 Marca</span><p>Variações de roteiro e anúncio a partir da persona e da promessa.</p></li>
+          <li class="reveal"><span class="mono">06 Vendas</span><p>Qualificar leads, resumir calls e preparar respostas por perfil de decisão.</p></li>
+          <li class="reveal"><span class="mono">07 Finanças</span><p>Categorizar despesas e explicar a DRE, sempre com conferência.</p></li>
+          <li class="reveal"><span class="mono">08 Conexões</span><p>Pesquisar a pessoa e a empresa antes da reunião.</p></li>
+        </ol>
+        <div class="aisteps">
+          <p class="mono aisteps__t">Adoção em 4 passos</p>
+          <ol>
+            <li><b>Escolher</b><span>Processo repetitivo, de alto volume e baixo risco.</span></li>
+            <li><b>Medir</b><span>Quanto tempo leva hoje, por semana.</span></li>
+            <li><b>Pilotar</b><span>30 dias, com um dono do processo.</span></li>
+            <li><b>Padronizar</b><span>Prompt e passo a passo viram padrão da empresa.</span></li>
+          </ol>
+          <p class="small">Regras do dia: dado de cliente protegido, conferência humana, decisão sobre pessoas continua com gente e política de uso assinada pelo time.</p>
+        </div>
       </div>
     </section>
 

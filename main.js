@@ -37,38 +37,118 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ------------------------------------------------------------------ pré-diagnóstico
+  // ------------------------------------------------------------------ pré-diagnóstico com gráfico radar (8 frequências)
   const form = document.getElementById("diag");
   if (form) {
     const inputs = [...form.querySelectorAll("input")];
     const scoreEl = document.getElementById("diag-score");
     const weakEl = document.getElementById("diag-weak");
     const send = document.getElementById("diag-send");
-    const update = () => {
-      let sum = 0;
-      let min = Infinity;
-      inputs.forEach((i) => {
-        const v = +i.value;
-        sum += v;
-        min = Math.min(min, v);
-        i.nextElementSibling.textContent = v;
-        i.style.setProperty("--p", `${v * 10}%`);
+    const svg = document.querySelector(".radar__svg");
+    const NS = "http://www.w3.org/2000/svg";
+    const R = 160;
+    const n = inputs.length;
+    const pt = (i, r) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    };
+    const mk = (tag, attrs, parent) => {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      parent.appendChild(el);
+      return el;
+    };
+    const rings = svg.querySelector(".radar__rings");
+    const axes = svg.querySelector(".radar__axes");
+    const dotsG = svg.querySelector(".radar__dots");
+    const labelsG = svg.querySelector(".radar__labels");
+    const shape = svg.querySelector(".radar__shape");
+    [0.25, 0.5, 0.75, 1].forEach((f) => mk("polygon", { points: inputs.map((_, i) => pt(i, R * f).join(",")).join(" ") }, rings));
+    const dots = [];
+    const labels = [];
+    inputs.forEach((inp, i) => {
+      const [x, y] = pt(i, R);
+      mk("line", { x1: 0, y1: 0, x2: x, y2: y }, axes);
+      dots.push(mk("circle", { r: 5, cx: 0, cy: 0 }, dotsG));
+      const [lx, ly] = pt(i, R + 30);
+      const anchor = Math.abs(lx) < 4 ? "middle" : lx > 0 ? "start" : "end";
+      const t = mk("text", { x: lx, y: ly + 4, "text-anchor": anchor }, labelsG);
+      t.innerHTML = `${inp.dataset.short} <tspan class="n">5</tspan>`;
+      labels.push(t);
+    });
+    // valores desenhados (animam até as notas)
+    const live = inputs.map(() => 0);
+    const render = () => {
+      shape.setAttribute("points", live.map((v, i) => pt(i, (R * v) / 10).join(",")).join(" "));
+      live.forEach((v, i) => {
+        const [x, y] = pt(i, (R * v) / 10);
+        dots[i].setAttribute("cx", x.toFixed(1));
+        dots[i].setAttribute("cy", y.toFixed(1));
       });
-      const max = Math.max(...inputs.map((i) => +i.value));
+    };
+    let raf = 0;
+    const animate = () => {
+      cancelAnimationFrame(raf);
+      const step = () => {
+        let moving = false;
+        inputs.forEach((inp, i) => {
+          const d = +inp.value - live[i];
+          if (Math.abs(d) > 0.01) {
+            live[i] += d * 0.18;
+            moving = true;
+          } else live[i] = +inp.value;
+        });
+        render();
+        if (moving) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const update = () => {
+      const vals = inputs.map((i) => +i.value);
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
       const flat = max === min;
       const weak = flat ? [] : inputs.filter((i) => +i.value === min);
-      inputs.forEach((i) => i.parentElement.classList.toggle("is-weak", weak.includes(i)));
-      const score = Math.round((sum / (inputs.length * 10)) * 100);
+      inputs.forEach((inp, k) => {
+        inp.nextElementSibling.textContent = inp.value;
+        inp.style.setProperty("--p", `${inp.value * 10}%`);
+        const w = weak.includes(inp);
+        inp.parentElement.classList.toggle("is-weak", w);
+        dots[k].classList.toggle("is-weak", w);
+        labels[k].classList.toggle("is-weak", w);
+        labels[k].querySelector(".n").textContent = inp.value;
+      });
+      const score = Math.round((vals.reduce((a, b) => a + b, 0) / (n * 10)) * 100);
       scoreEl.textContent = score;
       const names = weak.map((i) => i.name);
-      weakEl.innerHTML = flat ? "Mova as notas para achar o ponto de ruído." : `Ponto de ruído: <b>${names.join(", ")}</b>`;
+      weakEl.innerHTML = flat ? "Mova as notas para achar o ponto de ruído." : `Ponto de ruído: <b>${names.join(", ")}</b>. É por aqui que o plano começa.`;
       const notas = inputs.map((i) => `${i.name}: ${i.value}`).join(" · ");
       send.href = wa(`Olá! Fiz o pré-diagnóstico da Frequência Empresarial. Minha frequência: ${score}/100. Ponto de ruído: ${names.join(", ") || "a definir"}. Notas: ${notas}. Quero garantir minha vaga na Edição 01.`);
       send.target = "_blank";
       send.rel = "noopener";
+      animate();
     };
     form.addEventListener("input", update);
-    update();
+    // o gráfico cresce quando aparece na tela
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        update();
+        io.disconnect();
+      }
+    }, { threshold: 0.3 });
+    io.observe(svg);
+    render();
+  }
+
+  // ------------------------------------------------------------------ vídeo da linha do tempo
+  const film = document.querySelector(".film");
+  if (film) {
+    const v = film.querySelector("video");
+    film.querySelector(".film__play").addEventListener("click", () => {
+      v.play();
+    });
+    v.addEventListener("play", () => film.classList.add("is-playing"));
+    v.addEventListener("ended", () => film.classList.remove("is-playing"));
   }
 
   // ------------------------------------------------------------------ sinal: do ruído ao alinhamento
