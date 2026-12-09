@@ -8,7 +8,7 @@ sora = lambda s: ImageFont.truetype(os.path.join(FD, "Sora-Bold.ttf"), s)
 im = Image.new("RGB", (1200, 630), (10, 34, 46))
 d = ImageDraw.Draw(im)
 for i, n in enumerate(["atila-520.webp", "michael-520.webp"]):
-    p = Image.open(os.path.join(A, n)).resize((260, 325), Image.LANCZOS)
+    p = Image.open(os.path.join(A, n)); p = p.crop((0, 0, p.width, int(p.width * 1.25))).resize((260, 325), Image.LANCZOS)
     im.paste(p, (640 + i * 280, 150 + (0 if i == 0 else 40)))
 logo = Image.open(os.path.join(A, "logo-creme-480.webp")).convert("RGBA")
 logo = logo.resize((230, round(logo.height * 230 / logo.width)), Image.LANCZOS)

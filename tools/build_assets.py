@@ -24,35 +24,48 @@ def crop_frac(im, x0, y0, x1, y1):
     return im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
 
 
-# Michael Dias: retrato de estúdio (foto real), 4:5
-m = ImageOps.exif_transpose(Image.open(os.path.join(MICHAEL, "IMG_7097.jpg")))
-w, h = m.size
-cw = int(w * 0.86); ch = int(cw * 5 / 4)
-x0 = (w - cw) // 2; y0 = int(h * 0.06)
-save(m.crop((x0, y0, x0 + cw, y0 + ch)), "michael", [520, 800, 1100])
-
-# Átila Siqueira: recorte oficial (fundo transparente) sobre fundo escuro de estúdio, 4:5, mesmo enquadramento do Michael
 import numpy as np
+
+NAVY_IN, NAVY_OUT = np.array([12, 28, 46]), np.array([3, 9, 16])  # fundo da foto oficial do Michael
+
+
+def navy_bg(fw, fh, cy=0.45):
+    yy, xx = np.mgrid[0:fh, 0:fw]
+    d = np.sqrt(((xx - fw * 0.5) / fw) ** 2 + ((yy - fh * cy) / fh) ** 2)
+    t = np.clip(d / 0.7, 0, 1)[..., None]
+    return Image.fromarray((NAVY_IN * (1 - t) + NAVY_OUT * t).astype("uint8"), "RGB").convert("RGBA")
+
+
+# Michael Dias: foto oficial (fundo marinho), 2:3. Os cantos arredondados do arquivo são preenchidos com o fundo.
+m = Image.open(os.path.join(MARCA, "Fotos", "michael-dias-oficial.webp")).convert("RGBA")
+bg = navy_bg(*m.size)
+bg.alpha_composite(m)
+w, h = bg.size
+pad = int(w * 0.03)
+mm = bg.crop((pad, pad, w - pad, h - pad)).convert("RGB")
+cw = mm.width; ch = int(cw * 3 / 2)
+mm = mm.crop((0, 0, cw, min(ch, mm.height)))
+save(mm, "michael", [520, 800, 1100])
+
+# Átila Siqueira: recorte oficial (fundo transparente) sobre o mesmo fundo marinho, 2:3, rosto no mesmo tamanho
 a = Image.open(os.path.join(ATILA, "Fotos", "atila 12.png")).convert("RGBA")
-bx0, by0, bx1, by1 = a.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
-fw = int((bx1 - bx0) * 1.18); fh = int(fw * 5 / 4)
-cx = (bx0 + bx1) // 2; top = by0 - int(fh * 0.09)
-yy, xx = np.mgrid[0:fh, 0:fw]
-d = np.sqrt(((xx - fw * 0.5) / fw) ** 2 + ((yy - fh * 0.32) / fh) ** 2)
-t = np.clip(d / 0.75, 0, 1)[..., None]
-bg = (np.array([40, 44, 48]) * (1 - t) + np.array([12, 14, 17]) * t).astype("uint8")
-bg = Image.fromarray(bg, "RGB").convert("RGBA")
-frame = a.crop((cx - fw // 2, top, cx - fw // 2 + fw, top + fh))
+al = np.asarray(a.getchannel("A")) > 40
+ys, xs = np.nonzero(al)
+by0, by1 = ys.min(), ys.max()
+head = al[by0:by0 + int((by1 - by0) * 0.12)]
+hx = int(np.nonzero(head)[1].mean())
+hw = int(np.ptp(np.nonzero(head)[1]))
+fw = int(hw * 2.25); fh = int(fw * 3 / 2)
+top = by0 - int(fh * 0.07)
+frame = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+frame.alpha_composite(a.crop((hx - fw // 2, top, hx - fw // 2 + fw, top + fh)))
+bg = navy_bg(fw, fh)
 bg.alpha_composite(frame)
 save(bg.convert("RGB"), "atila", [520, 800, 1100])
 
 # Palco e plateia (eventos do Átila)
 save(Image.open(os.path.join(ATILA, "site-landing", "assets", "plateia.webp")), "plateia", [800, 1400])
 save(Image.open(os.path.join(ATILA, "site-landing", "assets", "mbi.webp")), "palco", [800, 1400])
-# Michael em sala, conduzindo
-mx = Image.open(os.path.join(MICHAEL, "Michael Explicando.png"))
-save(mx.convert("RGB"), "michael-sala", [800, 1400])
-
 # Marca
 logos = os.path.join(MARCA, "Logos PNG")
 for src, name in [("02_Horizontal/FE_horizontal_transparente-creme_para-fundo-escuro.png", "logo-creme"),
