@@ -47,21 +47,23 @@ cw = mm.width; ch = int(cw * 3 / 2)
 mm = mm.crop((0, 0, cw, min(ch, mm.height)))
 save(mm, "michael", [520, 800, 1100])
 
-# Átila Siqueira: recorte oficial (fundo transparente) sobre o mesmo fundo marinho, 2:3, rosto no mesmo tamanho
-a = Image.open(os.path.join(ATILA, "Fotos", "atila 12.png")).convert("RGBA")
-al = np.asarray(a.getchannel("A")) > 40
-ys, xs = np.nonzero(al)
-by0, by1 = ys.min(), ys.max()
-head = al[by0:by0 + int((by1 - by0) * 0.12)]
-hx = int(np.nonzero(head)[1].mean())
-hw = int(np.ptp(np.nonzero(head)[1]))
-fw = int(hw * 2.25); fh = int(fw * 3 / 2)
-top = by0 - int(fh * 0.07)
-frame = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
-frame.alpha_composite(a.crop((hx - fw // 2, top, hx - fw // 2 + fw, top + fh)))
-bg = navy_bg(fw, fh)
-bg.alpha_composite(frame)
-save(bg.convert("RGB"), "atila", [520, 800, 1100])
+# Átila Siqueira: fotos oficiais de dez/2026 (fundo preto de estúdio).
+# Hero: blazer azul, 2:3; o preto do fundo vira o mesmo marinho do Michael (mistura "clarear").
+FOT = os.path.join(MARCA, "Fotos")
+a = Image.open(os.path.join(FOT, "atila-oficial-01-blazer-azul-fundo-preto.jpg")).convert("RGB")
+w, h = a.size
+chh = int(h * 0.74); cw = int(chh * 2 / 3)  # aproxima para o rosto ficar do tamanho do rosto do Michael
+x0 = max(0, min(w - cw, int(w * 0.44) - cw // 2)); y0 = int(h * 0.015)
+a = a.crop((x0, y0, x0 + cw, y0 + chh))
+bg = np.asarray(navy_bg(*a.size).convert("RGB")).astype(int)
+a = Image.fromarray(np.maximum(np.asarray(a).astype(int), bg).astype("uint8"), "RGB")
+save(a, "atila", [520, 800, 1100])
+# Quem conduz: blazer azul em fundo claro, 4:5
+b = Image.open(os.path.join(FOT, "atila-oficial-03-blazer-azul-fundo-claro.webp")).convert("RGB")
+w, h = b.size
+ch = min(h, int(w * 5 / 4))
+b = b.crop((0, 0, w, ch))
+save(b, "atila-perfil", [520, 800])
 
 # Palco e plateia (eventos do Átila)
 save(Image.open(os.path.join(ATILA, "site-landing", "assets", "plateia.webp")), "plateia", [800, 1400])

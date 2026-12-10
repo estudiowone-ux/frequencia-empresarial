@@ -21,6 +21,15 @@
   const y = document.getElementById("y");
   if (y) y.textContent = new Date().getFullYear();
 
+  // "Voltar ao topo": o cabeçalho é fixo, então o navegador não rola até ele sozinho
+  document.querySelectorAll('a[href="#top"]').forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (window.Lenis && window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    })
+  );
+
   // ------------------------------------------------------------------ topo e barra móvel
   const top = document.querySelector(".top");
   const mcta = document.querySelector(".mcta");
@@ -38,12 +47,13 @@
   onScroll();
 
   // ------------------------------------------------------------------ pré-diagnóstico com gráfico radar (8 frequências)
+  let radarResult = "";
+  let touched = false;
   const form = document.getElementById("diag");
   if (form) {
     const inputs = [...form.querySelectorAll("input")];
     const scoreEl = document.getElementById("diag-score");
     const weakEl = document.getElementById("diag-weak");
-    const send = document.getElementById("diag-send");
     const svg = document.querySelector(".radar__svg");
     const NS = "http://www.w3.org/2000/svg";
     const R = 160;
@@ -122,13 +132,19 @@
       scoreEl.textContent = score;
       const names = weak.map((i) => i.name);
       weakEl.innerHTML = flat ? "Mova as notas para achar o ponto de ruído." : `Ponto de ruído: <b>${names.join(", ")}</b>. É por aqui que o plano começa.`;
-      const notas = inputs.map((i) => `${i.name}: ${i.value}`).join(" · ");
-      send.href = wa(`Olá! Fiz o pré-diagnóstico da Frequência Empresarial. Minha frequência: ${score}/100. Ponto de ruído: ${names.join(", ") || "a definir"}. Notas: ${notas}. Quero garantir minha vaga na Edição 01.`);
-      send.target = "_blank";
-      send.rel = "noopener";
+      const notas = inputs.map((i) => `${i.name} ${i.value}`).join(", ");
+      // o resultado vai junto na aplicação (formulário abaixo), só se a pessoa mexeu nas notas
+      if (touched) {
+        radarResult = `Pré-diagnóstico: ${score}/100. Ponto de ruído: ${names.join(", ") || "a definir"}. Notas: ${notas}.`;
+        const box = document.getElementById("apf-radar");
+        if (box) {
+          box.hidden = false;
+          box.textContent = `Seu pré-diagnóstico (${score}/100, ruído em ${names.join(", ") || "a definir"}) vai junto na aplicação.`;
+        }
+      }
       animate();
     };
-    form.addEventListener("input", update);
+    form.addEventListener("input", () => { touched = true; update(); });
     // o gráfico cresce quando aparece na tela
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) {
@@ -138,6 +154,62 @@
     }, { threshold: 0.3 });
     io.observe(svg);
     render();
+  }
+
+  // ------------------------------------------------------------------ aplicação para o Diagnóstico 360° (vai para o WhatsApp, nada é salvo)
+  const apf = document.getElementById("apf");
+  if (apf) {
+    const err = document.getElementById("apf-err");
+    document.querySelectorAll("[data-interesse]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const sel = apf.elements.interesse;
+        if (sel) sel.value = b.dataset.interesse;
+      })
+    );
+    const val = (n) => {
+      const el = apf.elements[n];
+      return (el && (el.value || "").trim()) || "";
+    };
+    apf.addEventListener("input", (e) => {
+      const t = e.target;
+      t.classList.remove("is-bad");
+      const g = t.closest(".chips");
+      if (g) g.classList.remove("is-bad");
+    });
+    apf.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const req = ["nome", "cargo", "empresa", "segmento", "equipe", "faturamento", "area"];
+      let first = null;
+      req.forEach((n) => {
+        const ok = !!val(n);
+        const el = apf.elements[n];
+        const target = el instanceof RadioNodeList ? el[0].closest(".chips") : el;
+        target.classList.toggle("is-bad", !ok);
+        if (!ok && !first) first = target;
+      });
+      err.hidden = !first;
+      if (first) {
+        (first.querySelector ? first.querySelector("input,select,textarea") || first : first).focus();
+        return;
+      }
+      const linhas = [
+        "Olá! Quero agendar o Diagnóstico 360° da Frequência Empresarial.",
+        "",
+        `Nome: ${val("nome")} (${val("cargo")})`,
+        `Empresa: ${val("empresa")}${val("site") ? " · " + val("site") : ""}`,
+        `Segmento: ${val("segmento")}`,
+        `Equipe: ${val("equipe")}`,
+        `Faturamento: ${val("faturamento")}`,
+        `Área que mais trava: ${val("area")}`,
+      ];
+      if (val("gargalo")) linhas.push(`Principal gargalo: ${val("gargalo")}`);
+      linhas.push(`Formato de interesse: ${val("interesse")}`);
+      if (radarResult) linhas.push(radarResult);
+      const url = wa(linhas.join("\n"));
+      const w = window.open(url, "_blank");
+      if (w) w.opener = null;
+      else location.href = url;
+    });
   }
 
   // ------------------------------------------------------------------ vídeo da linha do tempo
@@ -204,6 +276,11 @@
         a.addEventListener("click", (e) => {
           const id = a.getAttribute("href");
           if (id.length < 2) return;
+          if (id === "#top") {
+            e.preventDefault();
+            lenis.scrollTo(0);
+            return;
+          }
           const el = document.querySelector(id);
           if (!el) return;
           e.preventDefault();
